@@ -1,0 +1,37 @@
+# Default training configuration for the CaFFe benchmark.
+# Paths are relative to the repository root unless absolute.
+
+data:
+  root: data/data_raw          # CaFFe folder containing sar_images/, zones/, fronts/
+  image_dir: sar_images
+  zone_dir: zones
+  front_dir: fronts
+  zone_suffix: _zones          # e.g. Crane_..._zones.png
+  front_suffix: _front         # e.g. Crane_..._front.png
+  val_fraction: 0.1            # held out from the training split
+  val_by_glacier: false        # true = hold out whole glaciers for validation
+  downsample: 2                # integer factor; reduces memory and speeds training
+
+train:
+  patch_size: 256
+  patches_per_image: 8         # random crops drawn per image per epoch
+  batch_size: 16
+  epochs: 60
+  lr: 0.001
+  weight_decay: 0.0001
+  num_workers: 2
+  dice_weight: 1.0             # loss = CE + dice_weight * Dice
+  seed: 42
+  out_dir: runs/unet_zones
+
+model:
+  in_channels: 1
+  num_classes: 4               # NA, rock, glacier, ocean (incl. ice melange)
+  base_channels: 32
+  depth: 4
+  dropout: 0.1
+
+inference:
+  tile: 512
+  overlap: 128
+  min_front_length_px: 10      # drop tiny front fragments after extraction
